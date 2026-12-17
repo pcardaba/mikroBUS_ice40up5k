@@ -1,0 +1,5 @@
+# FPGA tool launchers: keep the line endings each shell expects
+fpga/mkbus_ice40up5k  text eol=lf
+fpga/*.cmd            text eol=crlf
+*.v                   text eol=lf
+*.sh                  text eol=lf

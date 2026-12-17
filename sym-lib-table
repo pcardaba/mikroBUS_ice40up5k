@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "mikroBUS_ice40up5k")(type "KiCad")(uri "${KIPRJMOD}/lib/mikroBUS_ice40up5k.kicad_sym")(options "")(descr "Project symbols: iCE40UP5K, LDO, load switch, SPI flash, RGB LED, +3V3F"))
+)

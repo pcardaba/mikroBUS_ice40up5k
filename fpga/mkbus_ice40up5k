@@ -1,0 +1,8 @@
+#!/bin/sh
+# Run the mkbus_ice40up5k FPGA tools from fpga/.venv (created by: python3 fpga/install.py).
+HERE="$(cd "$(dirname "$0")" && pwd)"
+if [ ! -x "$HERE/.venv/bin/python" ]; then
+    echo "mkbus_ice40up5k is not installed yet: run  python3 $HERE/install.py" >&2
+    exit 1
+fi
+exec "$HERE/.venv/bin/python" -m mkbus_ice40up5k "$@"

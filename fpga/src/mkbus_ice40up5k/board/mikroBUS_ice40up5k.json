@@ -1,0 +1,1637 @@
+{
+ "generated_by": "tools/gen_pcf.py (from tools/design.py), do not edit",
+ "board": "mikroBUS_ice40up5k",
+ "title": "iCE40UP5K FPGA mikroBUS add-on board (size L)",
+ "rev": "2.0",
+ "device": "iCE40UP5K-SG48I",
+ "family": "iCE40UP5K",
+ "io_type": "LVCMOS33",
+ "vccio": 3.3,
+ "clock": {
+  "pin": "CLK",
+  "mhz": 48.0
+ },
+ "nextpnr_args": [
+  "--up5k",
+  "--package",
+  "sg48"
+ ],
+ "usb": {
+  "vid": "1209",
+  "pid": "0001",
+  "test_id": true,
+  "alt_bitstream": 0,
+  "alt_data": 1
+ },
+ "flash_map": [
+  {
+   "start": 0,
+   "end": 16384,
+   "content": "multiboot header (cold boot loads image 0)"
+  },
+  {
+   "start": 16384,
+   "end": 262144,
+   "content": "boot stub: reads the RESET button, warm-boots the user design or the bootloader"
+  },
+  {
+   "start": 262144,
+   "end": 524288,
+   "content": "USB DFU bootloader (gateware + firmware); write-protected at every cold boot"
+  },
+  {
+   "start": 524288,
+   "end": 655360,
+   "content": "user bitstream (DFU alternate setting 0): written by `program`"
+  },
+  {
+   "start": 655360,
+   "end": 786432,
+   "content": "user firmware / data (DFU alternate setting 1, 128 kB)"
+  },
+  {
+   "start": 786432,
+   "end": 1048576,
+   "content": "second user design slot (selected with the button, not written by DFU)"
+  },
+  {
+   "start": 1048576,
+   "end": 4194304,
+   "content": "free: never touched by the bootloader"
+  }
+ ],
+ "connectors": {
+  "J1": "mikroBUS left row (AN, RST, CS, SCK, MISO, MOSI, 3V3, GND)",
+  "J2": "mikroBUS right row (PWM, INT, RX, TX, SCL, SDA, 5V, GND)",
+  "J3": "user I/O, left column (pins 1-9, GND on 10)",
+  "J4": "user I/O, right column (3.3 V output on pin 1, GND on 2 and 10, I/O on 3-9)",
+  "J5": "USB Type-C receptacle (USB 2.0 full speed): programming through the bootloader, power, and USB for your own designs",
+  "TP1-TP6": "pogo pads on the bottom (GND, CRST, SCK, MOSI, MISO, SS): bootloader install / recovery"
+ },
+ "pins": [
+  {
+   "name": "CLK",
+   "group": "board",
+   "fpga_pin": 35,
+   "io": "IOT_46b",
+   "lattice": "IOT_46b/G0",
+   "bank": 0,
+   "net": "CLK_48M",
+   "connector": null,
+   "conn_pin": null,
+   "silk": null,
+   "default_pull": "none",
+   "direction": "in",
+   "notes": [
+    "48 MHz oscillator (X1), input only",
+    "global buffer input G0: a clock or a high fan-out signal enters the global network directly",
+    "PLL input pad (SB_PLL40_PAD / SB_PLL40_2F_PAD); the PLL output A uses this pin's I/O site"
+   ],
+   "aliases": [
+    "35",
+    "CLK_48M",
+    "IOT_46b",
+    "clk_48m"
+   ],
+   "global_input": "G0",
+   "pll_pad": true,
+   "i3c": false,
+   "rgb": null
+  },
+  {
+   "name": "RESET",
+   "group": "board",
+   "fpga_pin": 36,
+   "io": "IOT_48b",
+   "lattice": "IOT_48b",
+   "bank": 0,
+   "net": "USER_RST_N",
+   "connector": null,
+   "conn_pin": null,
+   "silk": "RESET",
+   "default_pull": "none",
+   "direction": "in",
+   "notes": [
+    "RESET push button SW1, active low, 10k pull-up + 1 ms RC debounce on the board, input only",
+    "also the bootloader button: held while the FPGA boots, it starts the USB bootloader instead of your design"
+   ],
+   "aliases": [
+    "36",
+    "IOT_48b",
+    "USER_RST_N",
+    "user_rst_n"
+   ],
+   "global_input": null,
+   "pll_pad": false,
+   "i3c": false,
+   "rgb": null
+  },
+  {
+   "name": "RST",
+   "group": "mikroBUS",
+   "fpga_pin": 32,
+   "io": "IOT_43a",
+   "lattice": "IOT_43a",
+   "bank": 0,
+   "net": "MB_RST",
+   "connector": "J1",
+   "conn_pin": 2,
+   "silk": "RST/IOT_43a",
+   "default_pull": "up",
+   "direction": "inout",
+   "notes": [],
+   "aliases": [
+    "32",
+    "IOT_43a",
+    "MB_RST",
+    "mb_rst",
+    "J1.2"
+   ],
+   "global_input": null,
+   "pll_pad": false,
+   "i3c": false,
+   "rgb": null
+  },
+  {
+   "name": "CS",
+   "group": "mikroBUS",
+   "fpga_pin": 34,
+   "io": "IOT_44b",
+   "lattice": "IOT_44b",
+   "bank": 0,
+   "net": "MB_CS",
+   "connector": "J1",
+   "conn_pin": 3,
+   "silk": "CS/IOT_44b",
+   "default_pull": "up",
+   "direction": "inout",
+   "notes": [],
+   "aliases": [
+    "34",
+    "IOT_44b",
+    "MB_CS",
+    "mb_cs",
+    "J1.3"
+   ],
+   "global_input": null,
+   "pll_pad": false,
+   "i3c": false,
+   "rgb": null
+  },
+  {
+   "name": "SCK",
+   "group": "mikroBUS",
+   "fpga_pin": 37,
+   "io": "IOT_45a",
+   "lattice": "IOT_45a/G1",
+   "bank": 0,
+   "net": "MB_SCK",
+   "connector": "J1",
+   "conn_pin": 4,
+   "silk": "SCK/IOT_45a",
+   "default_pull": "up",
+   "direction": "inout",
+   "notes": [
+    "global buffer input G1: a clock or a high fan-out signal enters the global network directly",
+    "output B of a two-output PLL (SB_PLL40_2_PAD, SB_PLL40_2F_*) takes this pin's input path: the pin can then only be an output (or unused)"
+   ],
+   "aliases": [
+    "37",
+    "IOT_45a",
+    "MB_SCK",
+    "mb_sck",
+    "J1.4"
+   ],
+   "global_input": "G1",
+   "pll_pad": false,
+   "i3c": false,
+   "rgb": null
+  },
+  {
+   "name": "MISO",
+   "group": "mikroBUS",
+   "fpga_pin": 38,
+   "io": "IOT_50b",
+   "lattice": "IOT_50b",
+   "bank": 0,
+   "net": "MB_MISO",
+   "connector": "J1",
+   "conn_pin": 5,
+   "silk": "MISO/IOT_50b",
+   "default_pull": "up",
+   "direction": "inout",
+   "notes": [],
+   "aliases": [
+    "38",
+    "IOT_50b",
+    "MB_MISO",
+    "mb_miso",
+    "J1.5"
+   ],
+   "global_input": null,
+   "pll_pad": false,
+   "i3c": false,
+   "rgb": null
+  },
+  {
+   "name": "MOSI",
+   "group": "mikroBUS",
+   "fpga_pin": 42,
+   "io": "IOT_51a",
+   "lattice": "IOT_51a",
+   "bank": 0,
+   "net": "MB_MOSI",
+   "connector": "J1",
+   "conn_pin": 6,
+   "silk": "MOSI/IOT_51a",
+   "default_pull": "up",
+   "direction": "inout",
+   "notes": [],
+   "aliases": [
+    "42",
+    "IOT_51a",
+    "MB_MOSI",
+    "mb_mosi",
+    "J1.6"
+   ],
+   "global_input": null,
+   "pll_pad": false,
+   "i3c": false,
+   "rgb": null
+  },
+  {
+   "name": "PWM",
+   "group": "mikroBUS",
+   "fpga_pin": 48,
+   "io": "IOB_4a",
+   "lattice": "IOB_4a",
+   "bank": 2,
+   "net": "MB_PWM",
+   "connector": "J2",
+   "conn_pin": 1,
+   "silk": "PWM/IOB_4a",
+   "default_pull": "up",
+   "direction": "inout",
+   "notes": [],
+   "aliases": [
+    "48",
+    "IOB_4a",
+    "MB_PWM",
+    "mb_pwm",
+    "J2.1"
+   ],
+   "global_input": null,
+   "pll_pad": false,
+   "i3c": false,
+   "rgb": null
+  },
+  {
+   "name": "INT",
+   "group": "mikroBUS",
+   "fpga_pin": 47,
+   "io": "IOB_2a",
+   "lattice": "IOB_2a",
+   "bank": 2,
+   "net": "MB_INT",
+   "connector": "J2",
+   "conn_pin": 2,
+   "silk": "INT/IOB_2a",
+   "default_pull": "up",
+   "direction": "inout",
+   "notes": [],
+   "aliases": [
+    "47",
+    "IOB_2a",
+    "MB_INT",
+    "mb_int",
+    "J2.2"
+   ],
+   "global_input": null,
+   "pll_pad": false,
+   "i3c": false,
+   "rgb": null
+  },
+  {
+   "name": "RX",
+   "group": "mikroBUS",
+   "fpga_pin": 46,
+   "io": "IOB_0a",
+   "lattice": "IOB_0a",
+   "bank": 2,
+   "net": "MB_RX",
+   "connector": "J2",
+   "conn_pin": 3,
+   "silk": "RX/IOB_0a",
+   "default_pull": "up",
+   "direction": "inout",
+   "notes": [],
+   "aliases": [
+    "46",
+    "IOB_0a",
+    "MB_RX",
+    "mb_rx",
+    "J2.3"
+   ],
+   "global_input": null,
+   "pll_pad": false,
+   "i3c": false,
+   "rgb": null
+  },
+  {
+   "name": "TX",
+   "group": "mikroBUS",
+   "fpga_pin": 45,
+   "io": "IOB_5b",
+   "lattice": "IOB_5b",
+   "bank": 2,
+   "net": "MB_TX",
+   "connector": "J2",
+   "conn_pin": 4,
+   "silk": "TX/IOB_5b",
+   "default_pull": "up",
+   "direction": "inout",
+   "notes": [],
+   "aliases": [
+    "45",
+    "IOB_5b",
+    "MB_TX",
+    "mb_tx",
+    "J2.4"
+   ],
+   "global_input": null,
+   "pll_pad": false,
+   "i3c": false,
+   "rgb": null
+  },
+  {
+   "name": "SCL",
+   "group": "mikroBUS",
+   "fpga_pin": 44,
+   "io": "IOB_3b",
+   "lattice": "IOB_3b/G6",
+   "bank": 2,
+   "net": "MB_SCL",
+   "connector": "J2",
+   "conn_pin": 5,
+   "silk": "SCL/IOB_3b",
+   "default_pull": "none",
+   "direction": "inout",
+   "notes": [
+    "4.7k pull-up to 3.3 V on the board",
+    "global buffer input G6: a clock or a high fan-out signal enters the global network directly"
+   ],
+   "aliases": [
+    "44",
+    "IOB_3b",
+    "MB_SCL",
+    "mb_scl",
+    "J2.5"
+   ],
+   "global_input": "G6",
+   "pll_pad": false,
+   "i3c": false,
+   "rgb": null
+  },
+  {
+   "name": "SDA",
+   "group": "mikroBUS",
+   "fpga_pin": 43,
+   "io": "IOT_49a",
+   "lattice": "IOT_49a",
+   "bank": 0,
+   "net": "MB_SDA",
+   "connector": "J2",
+   "conn_pin": 6,
+   "silk": "SDA/IOT_49a",
+   "default_pull": "none",
+   "direction": "inout",
+   "notes": [
+    "4.7k pull-up to 3.3 V on the board"
+   ],
+   "aliases": [
+    "43",
+    "IOT_49a",
+    "MB_SDA",
+    "mb_sda",
+    "J2.6"
+   ],
+   "global_input": null,
+   "pll_pad": false,
+   "i3c": false,
+   "rgb": null
+  },
+  {
+   "name": "IOB_29b",
+   "group": "header",
+   "fpga_pin": 19,
+   "io": "IOB_29b",
+   "lattice": "IOB_29b",
+   "bank": 1,
+   "net": "IO_IOB_29B",
+   "connector": "J3",
+   "conn_pin": 1,
+   "silk": "IOB_29b",
+   "default_pull": "up",
+   "direction": "inout",
+   "notes": [],
+   "aliases": [
+    "19",
+    "IO_IOB_29B",
+    "io_iob_29b",
+    "J3.1"
+   ],
+   "global_input": null,
+   "pll_pad": false,
+   "i3c": false,
+   "rgb": null
+  },
+  {
+   "name": "IOB_25b",
+   "group": "header",
+   "fpga_pin": 20,
+   "io": "IOB_25b",
+   "lattice": "IOB_25b/G3",
+   "bank": 1,
+   "net": "IO_IOB_25B",
+   "connector": "J3",
+   "conn_pin": 2,
+   "silk": "IOB_25b",
+   "default_pull": "up",
+   "direction": "inout",
+   "notes": [
+    "global buffer input G3: a clock or a high fan-out signal enters the global network directly"
+   ],
+   "aliases": [
+    "20",
+    "IO_IOB_25B",
+    "io_iob_25b",
+    "J3.2"
+   ],
+   "global_input": "G3",
+   "pll_pad": false,
+   "i3c": false,
+   "rgb": null
+  },
+  {
+   "name": "IOB_23b",
+   "group": "header",
+   "fpga_pin": 21,
+   "io": "IOB_23b",
+   "lattice": "IOB_23b",
+   "bank": 1,
+   "net": "IO_IOB_23B",
+   "connector": "J3",
+   "conn_pin": 3,
+   "silk": "IOB_23b",
+   "default_pull": "up",
+   "direction": "inout",
+   "notes": [],
+   "aliases": [
+    "21",
+    "IO_IOB_23B",
+    "io_iob_23b",
+    "J3.3"
+   ],
+   "global_input": null,
+   "pll_pad": false,
+   "i3c": false,
+   "rgb": null
+  },
+  {
+   "name": "IOT_37a",
+   "group": "header",
+   "fpga_pin": 23,
+   "io": "IOT_37a",
+   "lattice": "IOT_37a",
+   "bank": 0,
+   "net": "IO_IOT_37A",
+   "connector": "J3",
+   "conn_pin": 4,
+   "silk": "IOT_37a",
+   "default_pull": "up",
+   "direction": "inout",
+   "notes": [
+    "I3C-capable pad (SB_IO_I3C): switchable on-chip pull-ups"
+   ],
+   "aliases": [
+    "23",
+    "IO_IOT_37A",
+    "io_iot_37a",
+    "J3.4"
+   ],
+   "global_input": null,
+   "pll_pad": false,
+   "i3c": true,
+   "rgb": null
+  },
+  {
+   "name": "IOT_36b",
+   "group": "header",
+   "fpga_pin": 25,
+   "io": "IOT_36b",
+   "lattice": "IOT_36b",
+   "bank": 0,
+   "net": "IO_IOT_36B",
+   "connector": "J3",
+   "conn_pin": 5,
+   "silk": "IOT_36b",
+   "default_pull": "up",
+   "direction": "inout",
+   "notes": [
+    "I3C-capable pad (SB_IO_I3C): switchable on-chip pull-ups"
+   ],
+   "aliases": [
+    "25",
+    "IO_IOT_36B",
+    "io_iot_36b",
+    "J3.5"
+   ],
+   "global_input": null,
+   "pll_pad": false,
+   "i3c": true,
+   "rgb": null
+  },
+  {
+   "name": "IOT_39a",
+   "group": "header",
+   "fpga_pin": 26,
+   "io": "IOT_39a",
+   "lattice": "IOT_39a",
+   "bank": 0,
+   "net": "IO_IOT_39A",
+   "connector": "J3",
+   "conn_pin": 6,
+   "silk": "IOT_39a",
+   "default_pull": "up",
+   "direction": "inout",
+   "notes": [],
+   "aliases": [
+    "26",
+    "IO_IOT_39A",
+    "io_iot_39a",
+    "J3.6"
+   ],
+   "global_input": null,
+   "pll_pad": false,
+   "i3c": false,
+   "rgb": null
+  },
+  {
+   "name": "IOT_38b",
+   "group": "header",
+   "fpga_pin": 27,
+   "io": "IOT_38b",
+   "lattice": "IOT_38b",
+   "bank": 0,
+   "net": "IO_IOT_38B",
+   "connector": "J3",
+   "conn_pin": 7,
+   "silk": "IOT_38b",
+   "default_pull": "up",
+   "direction": "inout",
+   "notes": [],
+   "aliases": [
+    "27",
+    "IO_IOT_38B",
+    "io_iot_38b",
+    "J3.7"
+   ],
+   "global_input": null,
+   "pll_pad": false,
+   "i3c": false,
+   "rgb": null
+  },
+  {
+   "name": "IOT_41a",
+   "group": "header",
+   "fpga_pin": 28,
+   "io": "IOT_41a",
+   "lattice": "IOT_41a",
+   "bank": 0,
+   "net": "IO_IOT_41A",
+   "connector": "J3",
+   "conn_pin": 8,
+   "silk": "IOT_41a",
+   "default_pull": "up",
+   "direction": "inout",
+   "notes": [],
+   "aliases": [
+    "28",
+    "IO_IOT_41A",
+    "io_iot_41a",
+    "J3.8"
+   ],
+   "global_input": null,
+   "pll_pad": false,
+   "i3c": false,
+   "rgb": null
+  },
+  {
+   "name": "IOT_42b",
+   "group": "header",
+   "fpga_pin": 31,
+   "io": "IOT_42b",
+   "lattice": "IOT_42b",
+   "bank": 0,
+   "net": "IO_IOT_42B",
+   "connector": "J3",
+   "conn_pin": 9,
+   "silk": "IOT_42b",
+   "default_pull": "up",
+   "direction": "inout",
+   "notes": [],
+   "aliases": [
+    "31",
+    "IO_IOT_42B",
+    "io_iot_42b",
+    "J3.9"
+   ],
+   "global_input": null,
+   "pll_pad": false,
+   "i3c": false,
+   "rgb": null
+  },
+  {
+   "name": "IOB_20a",
+   "group": "header",
+   "fpga_pin": 11,
+   "io": "IOB_20a",
+   "lattice": "IOB_20a",
+   "bank": 1,
+   "net": "IO_IOB_20A",
+   "connector": "J4",
+   "conn_pin": 3,
+   "silk": "IOB_20a",
+   "default_pull": "up",
+   "direction": "inout",
+   "notes": [],
+   "aliases": [
+    "11",
+    "IO_IOB_20A",
+    "io_iob_20a",
+    "J4.3"
+   ],
+   "global_input": null,
+   "pll_pad": false,
+   "i3c": false,
+   "rgb": null
+  },
+  {
+   "name": "IOB_18a",
+   "group": "header",
+   "fpga_pin": 10,
+   "io": "IOB_18a",
+   "lattice": "IOB_18a",
+   "bank": 1,
+   "net": "IO_IOB_18A",
+   "connector": "J4",
+   "conn_pin": 4,
+   "silk": "IOB_18a",
+   "default_pull": "up",
+   "direction": "inout",
+   "notes": [],
+   "aliases": [
+    "10",
+    "IO_IOB_18A",
+    "io_iob_18a",
+    "J4.4"
+   ],
+   "global_input": null,
+   "pll_pad": false,
+   "i3c": false,
+   "rgb": null
+  },
+  {
+   "name": "IOB_16a",
+   "group": "header",
+   "fpga_pin": 9,
+   "io": "IOB_16a",
+   "lattice": "IOB_16a",
+   "bank": 1,
+   "net": "IO_IOB_16A",
+   "connector": "J4",
+   "conn_pin": 5,
+   "silk": "IOB_16a",
+   "default_pull": "up",
+   "direction": "inout",
+   "notes": [],
+   "aliases": [
+    "9",
+    "IO_IOB_16A",
+    "io_iob_16a",
+    "J4.5"
+   ],
+   "global_input": null,
+   "pll_pad": false,
+   "i3c": false,
+   "rgb": null
+  },
+  {
+   "name": "IOB_13b",
+   "group": "header",
+   "fpga_pin": 6,
+   "io": "IOB_13b",
+   "lattice": "IOB_13b",
+   "bank": 1,
+   "net": "IO_IOB_13B",
+   "connector": "J4",
+   "conn_pin": 6,
+   "silk": "IOB_13b",
+   "default_pull": "up",
+   "direction": "inout",
+   "notes": [],
+   "aliases": [
+    "6",
+    "IO_IOB_13B",
+    "io_iob_13b",
+    "J4.6"
+   ],
+   "global_input": null,
+   "pll_pad": false,
+   "i3c": false,
+   "rgb": null
+  },
+  {
+   "name": "IOB_8a",
+   "group": "header",
+   "fpga_pin": 4,
+   "io": "IOB_8a",
+   "lattice": "IOB_8a",
+   "bank": 2,
+   "net": "IO_IOB_8A",
+   "connector": "J4",
+   "conn_pin": 7,
+   "silk": "IOB_8a",
+   "default_pull": "up",
+   "direction": "inout",
+   "notes": [],
+   "aliases": [
+    "4",
+    "IO_IOB_8A",
+    "io_iob_8a",
+    "J4.7"
+   ],
+   "global_input": null,
+   "pll_pad": false,
+   "i3c": false,
+   "rgb": null
+  },
+  {
+   "name": "IOB_9b",
+   "group": "header",
+   "fpga_pin": 3,
+   "io": "IOB_9b",
+   "lattice": "IOB_9b",
+   "bank": 2,
+   "net": "IO_IOB_9B",
+   "connector": "J4",
+   "conn_pin": 8,
+   "silk": "IOB_9b",
+   "default_pull": "up",
+   "direction": "inout",
+   "notes": [],
+   "aliases": [
+    "3",
+    "IO_IOB_9B",
+    "io_iob_9b",
+    "J4.8"
+   ],
+   "global_input": null,
+   "pll_pad": false,
+   "i3c": false,
+   "rgb": null
+  },
+  {
+   "name": "IOB_6a",
+   "group": "header",
+   "fpga_pin": 2,
+   "io": "IOB_6a",
+   "lattice": "IOB_6a",
+   "bank": 2,
+   "net": "IO_IOB_6A",
+   "connector": "J4",
+   "conn_pin": 9,
+   "silk": "IOB_6a",
+   "default_pull": "up",
+   "direction": "inout",
+   "notes": [],
+   "aliases": [
+    "2",
+    "IO_IOB_6A",
+    "io_iob_6a",
+    "J4.9"
+   ],
+   "global_input": null,
+   "pll_pad": false,
+   "i3c": false,
+   "rgb": null
+  },
+  {
+   "name": "USB_DP",
+   "group": "usb",
+   "fpga_pin": 13,
+   "io": "IOB_24a",
+   "lattice": "IOB_24a",
+   "bank": 1,
+   "net": "USB_DP_F",
+   "connector": null,
+   "conn_pin": null,
+   "silk": "D+",
+   "default_pull": "none",
+   "direction": "inout",
+   "notes": [
+    "USB port J5 (also used by the bootloader): D+ through 22 ohm (R22), ESD diode D6; full speed needs a 48 MHz USB core (e.g. no2usb)"
+   ],
+   "aliases": [
+    "13",
+    "IOB_24a",
+    "USB_DP_F",
+    "usb_dp_f"
+   ],
+   "global_input": null,
+   "pll_pad": false,
+   "i3c": false,
+   "rgb": null
+  },
+  {
+   "name": "USB_DN",
+   "group": "usb",
+   "fpga_pin": 12,
+   "io": "IOB_22a",
+   "lattice": "IOB_22a",
+   "bank": 1,
+   "net": "USB_DN_F",
+   "connector": null,
+   "conn_pin": null,
+   "silk": "D-",
+   "default_pull": "none",
+   "direction": "inout",
+   "notes": [
+    "USB port J5 (also used by the bootloader): D- through 22 ohm (R23), ESD diode D7, 10k pull-down R28"
+   ],
+   "aliases": [
+    "12",
+    "IOB_22a",
+    "USB_DN_F",
+    "usb_dn_f"
+   ],
+   "global_input": null,
+   "pll_pad": false,
+   "i3c": false,
+   "rgb": null
+  },
+  {
+   "name": "USB_PU",
+   "group": "usb",
+   "fpga_pin": 18,
+   "io": "IOB_31b",
+   "lattice": "IOB_31b",
+   "bank": 1,
+   "net": "USB_PU",
+   "connector": null,
+   "conn_pin": null,
+   "silk": "PU",
+   "default_pull": "none",
+   "direction": "inout",
+   "notes": [
+    "USB port J5 (also used by the bootloader): drive high to attach (1.5k pull-up R24 on D+), low or high-Z to detach; 1k pull-down R27"
+   ],
+   "aliases": [
+    "18",
+    "IOB_31b",
+    "usb_pu"
+   ],
+   "global_input": null,
+   "pll_pad": false,
+   "i3c": false,
+   "rgb": null
+  },
+  {
+   "name": "FLASH_SCK",
+   "group": "flash",
+   "fpga_pin": 15,
+   "io": "IOB_34a",
+   "lattice": "IOB_34a/SPI_SCK",
+   "bank": 1,
+   "net": "FLASH_SCK",
+   "connector": null,
+   "conn_pin": null,
+   "silk": "SCK",
+   "default_pull": "none",
+   "direction": "inout",
+   "notes": [
+    "SPI flash U4 (4 MB, holds the bootloader and your bitstream): 10k pull-up R5. The bootloader write-protects 0x000000-0x07ffff; user data from 0x0a0000 (0x100000 and up is never touched)",
+    "configuration SPI pin (SPI_SCK): the FPGA reads its bitstream from the flash through it, then it is a user pin"
+   ],
+   "aliases": [
+    "15",
+    "IOB_34a",
+    "flash_sck"
+   ],
+   "global_input": null,
+   "pll_pad": false,
+   "i3c": false,
+   "rgb": null
+  },
+  {
+   "name": "FLASH_SS",
+   "group": "flash",
+   "fpga_pin": 16,
+   "io": "IOB_35b",
+   "lattice": "IOB_35b/SPI_SS",
+   "bank": 1,
+   "net": "FLASH_SS",
+   "connector": null,
+   "conn_pin": null,
+   "silk": "SS",
+   "default_pull": "none",
+   "direction": "inout",
+   "notes": [
+    "SPI flash U4 (4 MB, holds the bootloader and your bitstream): 10k pull-up R4: keep it high when the flash is not accessed. The bootloader write-protects 0x000000-0x07ffff; user data from 0x0a0000 (0x100000 and up is never touched)",
+    "configuration SPI pin (SPI_SS): the FPGA reads its bitstream from the flash through it, then it is a user pin"
+   ],
+   "aliases": [
+    "16",
+    "IOB_35b",
+    "flash_ss"
+   ],
+   "global_input": null,
+   "pll_pad": false,
+   "i3c": false,
+   "rgb": null
+  },
+  {
+   "name": "FLASH_MOSI",
+   "group": "flash",
+   "fpga_pin": 14,
+   "io": "IOB_32a",
+   "lattice": "IOB_32a/SPI_SO",
+   "bank": 1,
+   "net": "FLASH_MOSI",
+   "connector": null,
+   "conn_pin": null,
+   "silk": "MOSI",
+   "default_pull": "none",
+   "direction": "inout",
+   "notes": [
+    "SPI flash U4 (4 MB, holds the bootloader and your bitstream): flash DI / IO0. The bootloader write-protects 0x000000-0x07ffff; user data from 0x0a0000 (0x100000 and up is never touched)",
+    "configuration SPI pin (SPI_SO): the FPGA reads its bitstream from the flash through it, then it is a user pin"
+   ],
+   "aliases": [
+    "14",
+    "IOB_32a",
+    "flash_mosi"
+   ],
+   "global_input": null,
+   "pll_pad": false,
+   "i3c": false,
+   "rgb": null
+  },
+  {
+   "name": "FLASH_MISO",
+   "group": "flash",
+   "fpga_pin": 17,
+   "io": "IOB_33b",
+   "lattice": "IOB_33b/SPI_SI",
+   "bank": 1,
+   "net": "FLASH_MISO",
+   "connector": null,
+   "conn_pin": null,
+   "silk": "MISO",
+   "default_pull": "none",
+   "direction": "inout",
+   "notes": [
+    "SPI flash U4 (4 MB, holds the bootloader and your bitstream): flash DO / IO1. The bootloader write-protects 0x000000-0x07ffff; user data from 0x0a0000 (0x100000 and up is never touched)",
+    "configuration SPI pin (SPI_SI): the FPGA reads its bitstream from the flash through it, then it is a user pin"
+   ],
+   "aliases": [
+    "17",
+    "IOB_33b",
+    "flash_miso"
+   ],
+   "global_input": null,
+   "pll_pad": false,
+   "i3c": false,
+   "rgb": null
+  },
+  {
+   "name": "LED_G",
+   "group": "led",
+   "fpga_pin": 39,
+   "io": "RGB0",
+   "lattice": "RGB0",
+   "bank": 0,
+   "net": "LED_GREEN",
+   "connector": null,
+   "conn_pin": null,
+   "silk": "green",
+   "default_pull": "none",
+   "direction": "out",
+   "notes": [
+    "user RGB LED D5, green (common anode on 3.3 V, no resistor): drive it ONLY through the constant-current outputs of SB_RGBA_DRV (RGB0), never as a plain output"
+   ],
+   "aliases": [
+    "39",
+    "LED_GREEN",
+    "RGB0",
+    "led_green"
+   ],
+   "global_input": null,
+   "pll_pad": false,
+   "i3c": false,
+   "rgb": "RGB0"
+  },
+  {
+   "name": "LED_B",
+   "group": "led",
+   "fpga_pin": 40,
+   "io": "RGB1",
+   "lattice": "RGB1",
+   "bank": 0,
+   "net": "LED_BLUE",
+   "connector": null,
+   "conn_pin": null,
+   "silk": "blue",
+   "default_pull": "none",
+   "direction": "out",
+   "notes": [
+    "user RGB LED D5, blue (common anode on 3.3 V, no resistor): drive it ONLY through the constant-current outputs of SB_RGBA_DRV (RGB1), never as a plain output"
+   ],
+   "aliases": [
+    "40",
+    "LED_BLUE",
+    "RGB1",
+    "led_blue"
+   ],
+   "global_input": null,
+   "pll_pad": false,
+   "i3c": false,
+   "rgb": "RGB1"
+  },
+  {
+   "name": "LED_R",
+   "group": "led",
+   "fpga_pin": 41,
+   "io": "RGB2",
+   "lattice": "RGB2",
+   "bank": 0,
+   "net": "LED_RED",
+   "connector": null,
+   "conn_pin": null,
+   "silk": "red",
+   "default_pull": "none",
+   "direction": "out",
+   "notes": [
+    "user RGB LED D5, red (common anode on 3.3 V, no resistor): drive it ONLY through the constant-current outputs of SB_RGBA_DRV (RGB2), never as a plain output"
+   ],
+   "aliases": [
+    "41",
+    "LED_RED",
+    "RGB2",
+    "led_red"
+   ],
+   "global_input": null,
+   "pll_pad": false,
+   "i3c": false,
+   "rgb": "RGB2"
+  }
+ ],
+ "geometry": {
+  "width": 25.4,
+  "height": 57.15,
+  "outline": "M0.0 2.54 A2.54 2.54 0 0 1 2.54 0.0 L22.86 0.0 A2.54 2.54 0 0 1 25.4 2.54 L25.4 54.61 L22.86 57.15 L0.0 57.15 L0.0 2.54 Z",
+  "pads": [
+   {
+    "ref": "J1",
+    "pin": 1,
+    "x": 1.27,
+    "y": 35.56,
+    "shape": "rect",
+    "net": null,
+    "label": "AN",
+    "user_pin": null
+   },
+   {
+    "ref": "J1",
+    "pin": 2,
+    "x": 1.27,
+    "y": 38.1,
+    "shape": "circle",
+    "net": "MB_RST",
+    "label": "RST/IOT_43a",
+    "user_pin": "RST"
+   },
+   {
+    "ref": "J1",
+    "pin": 3,
+    "x": 1.27,
+    "y": 40.64,
+    "shape": "circle",
+    "net": "MB_CS",
+    "label": "CS/IOT_44b",
+    "user_pin": "CS"
+   },
+   {
+    "ref": "J1",
+    "pin": 4,
+    "x": 1.27,
+    "y": 43.18,
+    "shape": "circle",
+    "net": "MB_SCK",
+    "label": "SCK/IOT_45a",
+    "user_pin": "SCK"
+   },
+   {
+    "ref": "J1",
+    "pin": 5,
+    "x": 1.27,
+    "y": 45.72,
+    "shape": "circle",
+    "net": "MB_MISO",
+    "label": "MISO/IOT_50b",
+    "user_pin": "MISO"
+   },
+   {
+    "ref": "J1",
+    "pin": 6,
+    "x": 1.27,
+    "y": 48.26,
+    "shape": "circle",
+    "net": "MB_MOSI",
+    "label": "MOSI/IOT_51a",
+    "user_pin": "MOSI"
+   },
+   {
+    "ref": "J1",
+    "pin": 7,
+    "x": 1.27,
+    "y": 50.8,
+    "shape": "circle",
+    "net": "+3V3_MB",
+    "label": "3V3",
+    "user_pin": null
+   },
+   {
+    "ref": "J1",
+    "pin": 8,
+    "x": 1.27,
+    "y": 53.34,
+    "shape": "circle",
+    "net": "GND",
+    "label": "GND",
+    "user_pin": null
+   },
+   {
+    "ref": "J2",
+    "pin": 1,
+    "x": 24.13,
+    "y": 35.56,
+    "shape": "rect",
+    "net": "MB_PWM",
+    "label": "PWM/IOB_4a",
+    "user_pin": "PWM"
+   },
+   {
+    "ref": "J2",
+    "pin": 2,
+    "x": 24.13,
+    "y": 38.1,
+    "shape": "circle",
+    "net": "MB_INT",
+    "label": "INT/IOB_2a",
+    "user_pin": "INT"
+   },
+   {
+    "ref": "J2",
+    "pin": 3,
+    "x": 24.13,
+    "y": 40.64,
+    "shape": "circle",
+    "net": "MB_RX",
+    "label": "RX/IOB_0a",
+    "user_pin": "RX"
+   },
+   {
+    "ref": "J2",
+    "pin": 4,
+    "x": 24.13,
+    "y": 43.18,
+    "shape": "circle",
+    "net": "MB_TX",
+    "label": "TX/IOB_5b",
+    "user_pin": "TX"
+   },
+   {
+    "ref": "J2",
+    "pin": 5,
+    "x": 24.13,
+    "y": 45.72,
+    "shape": "circle",
+    "net": "MB_SCL",
+    "label": "SCL/IOB_3b",
+    "user_pin": "SCL"
+   },
+   {
+    "ref": "J2",
+    "pin": 6,
+    "x": 24.13,
+    "y": 48.26,
+    "shape": "circle",
+    "net": "MB_SDA",
+    "label": "SDA/IOT_49a",
+    "user_pin": "SDA"
+   },
+   {
+    "ref": "J2",
+    "pin": 7,
+    "x": 24.13,
+    "y": 50.8,
+    "shape": "circle",
+    "net": null,
+    "label": "5V",
+    "user_pin": null
+   },
+   {
+    "ref": "J2",
+    "pin": 8,
+    "x": 24.13,
+    "y": 53.34,
+    "shape": "circle",
+    "net": "GND",
+    "label": "GND",
+    "user_pin": null
+   },
+   {
+    "ref": "J3",
+    "pin": 1,
+    "x": 1.27,
+    "y": 8.89,
+    "shape": "rect",
+    "net": "IO_IOB_29B",
+    "label": "IOB_29b",
+    "user_pin": "IOB_29b"
+   },
+   {
+    "ref": "J3",
+    "pin": 2,
+    "x": 1.27,
+    "y": 11.43,
+    "shape": "circle",
+    "net": "IO_IOB_25B",
+    "label": "IOB_25b",
+    "user_pin": "IOB_25b"
+   },
+   {
+    "ref": "J3",
+    "pin": 3,
+    "x": 1.27,
+    "y": 13.97,
+    "shape": "circle",
+    "net": "IO_IOB_23B",
+    "label": "IOB_23b",
+    "user_pin": "IOB_23b"
+   },
+   {
+    "ref": "J3",
+    "pin": 4,
+    "x": 1.27,
+    "y": 16.51,
+    "shape": "circle",
+    "net": "IO_IOT_37A",
+    "label": "IOT_37a",
+    "user_pin": "IOT_37a"
+   },
+   {
+    "ref": "J3",
+    "pin": 5,
+    "x": 1.27,
+    "y": 19.05,
+    "shape": "circle",
+    "net": "IO_IOT_36B",
+    "label": "IOT_36b",
+    "user_pin": "IOT_36b"
+   },
+   {
+    "ref": "J3",
+    "pin": 6,
+    "x": 1.27,
+    "y": 21.59,
+    "shape": "circle",
+    "net": "IO_IOT_39A",
+    "label": "IOT_39a",
+    "user_pin": "IOT_39a"
+   },
+   {
+    "ref": "J3",
+    "pin": 7,
+    "x": 1.27,
+    "y": 24.13,
+    "shape": "circle",
+    "net": "IO_IOT_38B",
+    "label": "IOT_38b",
+    "user_pin": "IOT_38b"
+   },
+   {
+    "ref": "J3",
+    "pin": 8,
+    "x": 1.27,
+    "y": 26.67,
+    "shape": "circle",
+    "net": "IO_IOT_41A",
+    "label": "IOT_41a",
+    "user_pin": "IOT_41a"
+   },
+   {
+    "ref": "J3",
+    "pin": 9,
+    "x": 1.27,
+    "y": 29.21,
+    "shape": "circle",
+    "net": "IO_IOT_42B",
+    "label": "IOT_42b",
+    "user_pin": "IOT_42b"
+   },
+   {
+    "ref": "J3",
+    "pin": 10,
+    "x": 1.27,
+    "y": 31.75,
+    "shape": "circle",
+    "net": "GND",
+    "label": "GND",
+    "user_pin": null
+   },
+   {
+    "ref": "J4",
+    "pin": 1,
+    "x": 24.13,
+    "y": 8.89,
+    "shape": "rect",
+    "net": "+3V3F",
+    "label": "3.3V(OUT)>",
+    "user_pin": null
+   },
+   {
+    "ref": "J4",
+    "pin": 2,
+    "x": 24.13,
+    "y": 11.43,
+    "shape": "circle",
+    "net": "GND",
+    "label": "GND",
+    "user_pin": null
+   },
+   {
+    "ref": "J4",
+    "pin": 3,
+    "x": 24.13,
+    "y": 13.97,
+    "shape": "circle",
+    "net": "IO_IOB_20A",
+    "label": "IOB_20a",
+    "user_pin": "IOB_20a"
+   },
+   {
+    "ref": "J4",
+    "pin": 4,
+    "x": 24.13,
+    "y": 16.51,
+    "shape": "circle",
+    "net": "IO_IOB_18A",
+    "label": "IOB_18a",
+    "user_pin": "IOB_18a"
+   },
+   {
+    "ref": "J4",
+    "pin": 5,
+    "x": 24.13,
+    "y": 19.05,
+    "shape": "circle",
+    "net": "IO_IOB_16A",
+    "label": "IOB_16a",
+    "user_pin": "IOB_16a"
+   },
+   {
+    "ref": "J4",
+    "pin": 6,
+    "x": 24.13,
+    "y": 21.59,
+    "shape": "circle",
+    "net": "IO_IOB_13B",
+    "label": "IOB_13b",
+    "user_pin": "IOB_13b"
+   },
+   {
+    "ref": "J4",
+    "pin": 7,
+    "x": 24.13,
+    "y": 24.13,
+    "shape": "circle",
+    "net": "IO_IOB_8A",
+    "label": "IOB_8a",
+    "user_pin": "IOB_8a"
+   },
+   {
+    "ref": "J4",
+    "pin": 8,
+    "x": 24.13,
+    "y": 26.67,
+    "shape": "circle",
+    "net": "IO_IOB_9B",
+    "label": "IOB_9b",
+    "user_pin": "IOB_9b"
+   },
+   {
+    "ref": "J4",
+    "pin": 9,
+    "x": 24.13,
+    "y": 29.21,
+    "shape": "circle",
+    "net": "IO_IOB_6A",
+    "label": "IOB_6a",
+    "user_pin": "IOB_6a"
+   },
+   {
+    "ref": "J4",
+    "pin": 10,
+    "x": 24.13,
+    "y": 31.75,
+    "shape": "circle",
+    "net": "GND",
+    "label": "GND",
+    "user_pin": null
+   }
+  ],
+  "parts": [
+   {
+    "ref": "D1",
+    "x": 7.275,
+    "y": 49.775,
+    "w": 0.95,
+    "h": 2.45,
+    "label": "PWR",
+    "description": "PWR: board powered (+3V3F up, i.e. 3.3 V input and 1.2 V present)"
+   },
+   {
+    "ref": "D2",
+    "x": 13.7,
+    "y": 49.575,
+    "w": 1.4,
+    "h": 2.85,
+    "label": "DONE",
+    "description": "DONE: configured, user mode"
+   },
+   {
+    "ref": "D3",
+    "x": 10.3,
+    "y": 49.575,
+    "w": 1.4,
+    "h": 2.85,
+    "label": "RLD",
+    "description": "RLD: lit while CDONE is low (reset / loading / no valid bitstream)"
+   },
+   {
+    "ref": "D4",
+    "x": 17.325,
+    "y": 49.775,
+    "w": 0.95,
+    "h": 2.45,
+    "label": "RST",
+    "description": "RST: lit while RESET is pressed"
+   },
+   {
+    "ref": "D5",
+    "x": 5.7,
+    "y": 35.4,
+    "w": 1.8,
+    "h": 1.2,
+    "label": "RGB",
+    "description": "user RGB LED, common anode on +3V3F (= VCCIO_0, the RGB pins' bank): drive with SB_RGBA_DRV"
+   },
+   {
+    "ref": "J5",
+    "x": 13.45,
+    "y": 0.0,
+    "w": 7.1,
+    "h": 8.12,
+    "label": "USB",
+    "description": "USB 2.0 Type-C receptacle (full speed device, 3.3 V logic)"
+   },
+   {
+    "ref": "SW1",
+    "x": 11.7,
+    "y": 39.75,
+    "w": 2.0,
+    "h": 5.5,
+    "label": "RESET",
+    "description": "RESET: user logic reset, active low; held during boot -> DFU bootloader"
+   },
+   {
+    "ref": "SW2",
+    "x": 1.8,
+    "y": 1.25,
+    "w": 2.0,
+    "h": 5.5,
+    "label": "RELOAD",
+    "description": "RELOAD: pulses CRESET_B, the FPGA reloads its bitstream from the flash"
+   },
+   {
+    "ref": "U1",
+    "x": 8.85,
+    "y": 16.65,
+    "w": 7.7,
+    "h": 7.7,
+    "label": "iCE40UP5K",
+    "description": "FPGA"
+   },
+   {
+    "ref": "U4",
+    "x": 8.8,
+    "y": 9.245,
+    "w": 6.9,
+    "h": 4.41,
+    "label": "flash",
+    "description": "32 Mbit SPI NOR flash: no2bootloader multiboot image (user bitstream at 0x080000), the rest free for user data"
+   },
+   {
+    "ref": "X1",
+    "x": 10.9,
+    "y": 35.625,
+    "w": 3.4,
+    "h": 2.75,
+    "label": "48 MHz",
+    "description": "48 MHz: USB full speed (no2bootloader, user USB designs); /4 = 12 MHz as on iCEBreaker; PLL input pad G0"
+   }
+  ],
+  "markers": [
+   {
+    "pin": "CLK",
+    "ref": "X1"
+   },
+   {
+    "pin": "RESET",
+    "ref": "SW1"
+   },
+   {
+    "pin": "LED_R",
+    "x": 4.4,
+    "y": 34.15,
+    "label": "R"
+   },
+   {
+    "pin": "LED_G",
+    "x": 6.6,
+    "y": 34.15,
+    "label": "G"
+   },
+   {
+    "pin": "LED_B",
+    "x": 8.8,
+    "y": 34.15,
+    "label": "B"
+   },
+   {
+    "pin": "USB_DP",
+    "x": 15.4,
+    "y": 9.52,
+    "label": "D+"
+   },
+   {
+    "pin": "USB_DN",
+    "x": 17.0,
+    "y": 9.52,
+    "label": "D-"
+   },
+   {
+    "pin": "USB_PU",
+    "x": 18.6,
+    "y": 9.52,
+    "label": "PU"
+   },
+   {
+    "pin": "FLASH_SS",
+    "x": 9.775,
+    "y": 9.545,
+    "label": "SS"
+   },
+   {
+    "pin": "FLASH_MISO",
+    "x": 9.775,
+    "y": 10.815,
+    "label": "MISO"
+   },
+   {
+    "pin": "FLASH_MOSI",
+    "x": 14.725,
+    "y": 13.355,
+    "label": "MOSI"
+   },
+   {
+    "pin": "FLASH_SCK",
+    "x": 14.725,
+    "y": 12.085,
+    "label": "SCK"
+   }
+  ]
+ }
+}

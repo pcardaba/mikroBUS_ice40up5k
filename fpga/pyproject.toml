@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mkbus_ice40up5k"
+dynamic = ["version"]
+description = "FPGA design flow and cockpit (open-source tools) for the mikroBUS_ice40up5k add-on board with an iCE40UP5K FPGA"
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.10"
+# Core toolchain, pinned: Yosys and nextpnr-ice40 (which brings the IceStorm tools: icepack, icepll...)
+# compiled to WebAssembly.  Update the two together and run `mkbus_ice40up5k selftest` (CI does it on
+# Linux and Windows).
+dependencies = [
+    "yowasp-yosys==0.71.0.0.post1285",
+    "yowasp-nextpnr-ice40==0.11.1.0.post826",
+    "tomli>=1.1; python_version<'3.11'",
+]
+
+[project.scripts]
+mkbus_ice40up5k = "mkbus_ice40up5k.cli:main"
+
+[tool.setuptools.dynamic]
+version = {attr = "mkbus_ice40up5k.__version__"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+mkbus_ice40up5k = ["board/*.json", "templates/**/*", "web/*"]

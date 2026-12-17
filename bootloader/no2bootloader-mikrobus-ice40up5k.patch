@@ -1,0 +1,147 @@
+diff --git a/firmware/led.c b/firmware/led.c
+index 3fd4fe7..e4aa8e7 100644
+--- a/firmware/led.c
++++ b/firmware/led.c
+@@ -134,6 +134,11 @@ led_color(uint8_t r, uint8_t g, uint8_t b)
+ 	led_regs->ip.pwrr = b;
+ 	led_regs->ip.pwrg = g;
+ 	led_regs->ip.pwrb = r;
++#elif defined(BOARD_MIKROBUS_ICE40UP5K)
++	// RGB0 (pin 39) green, RGB1 (pin 40) blue, RGB2 (pin 41) red
++	led_regs->ip.pwrr = g;
++	led_regs->ip.pwrg = b;
++	led_regs->ip.pwrb = r;
+ #elif defined(BOARD_ICE40_USBTRACE)
+ 	led_regs->ip.pwrr = r;
+ 	led_regs->ip.pwrg = g;
+diff --git a/firmware/usb_desc_dfu.c b/firmware/usb_desc_dfu.c
+index add4ae7..8ce39d8 100644
+--- a/firmware/usb_desc_dfu.c
++++ b/firmware/usb_desc_dfu.c
+@@ -140,6 +140,11 @@ static const struct usb_dev_desc _dev_desc = {
+ #elif defined(BOARD_OSMO_AMR)
+ 	.idVendor		= 0x1d50,
+ 	.idProduct		= 0x6174,
++#elif defined(BOARD_MIKROBUS_ICE40UP5K)
++	/* pid.codes TEST ID: in-house testing only. Replace it by the project's own
++	 * VID:PID before giving a board to anybody. */
++	.idVendor		= 0x1209,
++	.idProduct		= 0x0001,
+ #else
+ 	.idVendor		= 0x1d50,
+ 	.idProduct		= 0x6146,
+diff --git a/firmware/usb_str_dfu.txt b/firmware/usb_str_dfu.txt
+index 2fab6d9..fc11f10 100644
+--- a/firmware/usb_str_dfu.txt
++++ b/firmware/usb_str_dfu.txt
+@@ -1,6 +1,6 @@
+ 0000000000000000
+ Nitro FPGA
+-!{"bitsy-v0": "iCEBreaker bitsy v0.x (DFU)", "bitsy-v1": "iCEBreaker bitsy v1.x (DFU)", "e1tracer": "E1 tracer (DFU)", "ice1usb": "icE1usb (DFU)", "icebreaker": "iCEBreaker (DFU)", "icepick": "iCEpick (DFU)", "fomu-hacker": "FOMU Hacker (DFU)", "fomu-pvt1": "FOMU PVT1 (DFU)", "osmo-amr": "osmo-amr (DFU)", "redip-sid": "reDIP-SID (DFU)", "ice40-usbtrace": "iCE40 USB Trace (DFU)", "xmas-snoopy": "Xmas Snoopy LED controller (DFU)", "": "iCE40 USB Device (DFU)"}
++!{"bitsy-v0": "iCEBreaker bitsy v0.x (DFU)", "bitsy-v1": "iCEBreaker bitsy v1.x (DFU)", "e1tracer": "E1 tracer (DFU)", "ice1usb": "icE1usb (DFU)", "icebreaker": "iCEBreaker (DFU)", "mikrobus-ice40up5k": "iCE40UP5K mikroBUS add-on board (DFU)", "icepick": "iCEpick (DFU)", "fomu-hacker": "FOMU Hacker (DFU)", "fomu-pvt1": "FOMU PVT1 (DFU)", "osmo-amr": "osmo-amr (DFU)", "redip-sid": "reDIP-SID (DFU)", "ice40-usbtrace": "iCE40 USB Trace (DFU)", "xmas-snoopy": "Xmas Snoopy LED controller (DFU)", "": "iCE40 USB Device (DFU)"}
+ DFU
+ iCE40 bitstream
+ RISC-V firmware
+diff --git a/gateware/ice40-stub/data/top-mikrobus-ice40up5k.pcf b/gateware/ice40-stub/data/top-mikrobus-ice40up5k.pcf
+new file mode 100644
+index 0000000..1473184
+--- /dev/null
++++ b/gateware/ice40-stub/data/top-mikrobus-ice40up5k.pcf
+@@ -0,0 +1,20 @@
++# iCE40UP5K add-on board for mikroBUS sockets, rev 2.0 (iCE40UP5K-SG48I)
++
++# SPI (flash U4)
++set_io -nowarn             spi_mosi 14
++set_io -nowarn -pullup yes spi_miso 17
++set_io -nowarn             spi_clk  15
++set_io -nowarn -pullup yes spi_cs_n 16
++
++# USB (J5): D+ / D- through 22R, 1.5k D+ pull-up
++set_io -nowarn usb_dp 13
++set_io -nowarn usb_dn 12
++set_io -nowarn usb_pu 18
++
++# Button: RESET / BOOT (SW1, active low, 10k pull-up and RC debounce on the board)
++set_io -nowarn btn 36
++
++# Leds: user RGB LED D5 (RGB0 green, RGB1 blue, RGB2 red)
++set_io -nowarn rgb[0] 39
++set_io -nowarn rgb[1] 40
++set_io -nowarn rgb[2] 41
+diff --git a/gateware/ice40-stub/rtl/boards.vh b/gateware/ice40-stub/rtl/boards.vh
+index 9c96ddf..7510b51 100644
+--- a/gateware/ice40-stub/rtl/boards.vh
++++ b/gateware/ice40-stub/rtl/boards.vh
+@@ -175,6 +175,19 @@
+ 		2'b00, 8'h2C,	/* SR1 value */ \
+ 		2'b11, 8'h03	/* SR2 value */ \
+ 	}
++`elsif BOARD_MIKROBUS_ICE40UP5K
++	// iCE40UP5K add-on board for mikroBUS sockets ( https://github.com/pcardaba/mikroBUS_ice40up5k )
++	`define HAS_USB
++	`define HAS_RGB
++	`define RGB_DIM 3
++	`define RGB_MAP 12'h021		// 41=Red, 40=Blue, 39=Green
++		// Assumes W25Q32JV: lower 1/8 (512k = 0x000000-0x07ffff) protected, volatile, until power cycle
++	`define FLASH_LOCK { \
++		2'b01, 8'h50,   /* WRITE_ENABLE_VOLTATILE */ \
++		2'b00, 8'h01,	/* WRITE_SR */ \
++		2'b00, 8'h30,	/* SR1 value: TB=1, BP=100 */ \
++		2'b11, 8'h03	/* SR2 value: SRL=1, QE=1 */ \
++	}
+ `elsif BOARD_LATCHUP_BADGE
+ 	// m_w latchup badge
+ 	`define HAS_USB
+diff --git a/gateware/ice40/data/top-mikrobus-ice40up5k.pcf b/gateware/ice40/data/top-mikrobus-ice40up5k.pcf
+new file mode 100644
+index 0000000..6ac4c31
+--- /dev/null
++++ b/gateware/ice40/data/top-mikrobus-ice40up5k.pcf
+@@ -0,0 +1,27 @@
++# iCE40UP5K add-on board for mikroBUS sockets, rev 2.0 (iCE40UP5K-SG48I)
++
++# SPI (flash U4)
++set_io -nowarn spi_mosi 14
++set_io -nowarn spi_miso 17
++set_io -nowarn spi_clk 15
++set_io -nowarn spi_cs_n 16
++
++# USB (J5): D+ / D- through 22R, 1.5k D+ pull-up
++set_io -nowarn usb_dp 13
++set_io -nowarn usb_dn 12
++set_io -nowarn usb_pu 18
++
++# UART (only with ENABLE_UART=1): mikroBUS RX / TX pins of J2 (RX is driven by this board)
++set_io -nowarn uart_rx 45
++set_io -nowarn uart_tx 46
++
++# Clock: 48 MHz oscillator X1 on the PLL input pad (IOT_46b / G0)
++set_io -nowarn clk_in 35
++
++# Button: RESET / BOOT (SW1, active low, 10k pull-up and RC debounce on the board)
++set_io -nowarn btn 36
++
++# Leds: user RGB LED D5 (RGB0 green, RGB1 blue, RGB2 red)
++set_io -nowarn rgb[0] 39
++set_io -nowarn rgb[1] 40
++set_io -nowarn rgb[2] 41
+diff --git a/gateware/ice40/rtl/boards.vh b/gateware/ice40/rtl/boards.vh
+index 91ff927..2e454d7 100644
+--- a/gateware/ice40/rtl/boards.vh
++++ b/gateware/ice40/rtl/boards.vh
+@@ -71,6 +71,15 @@
+ `elsif BOARD_OSMO_AMR
+ 	// osmo-amr ( https://gitea.osmocom.org/retronetworking/osmo-amr )
+ 	`define HAS_RGB
++`elsif BOARD_MIKROBUS_ICE40UP5K
++	// iCE40UP5K add-on board for mikroBUS sockets ( https://github.com/pcardaba/mikroBUS_ice40up5k )
++		// 48M oscillator on the PLL pad (pin 35), 48M output
++	`define PLL_CUSTOM
++	`define PLL_DIVR 4'b0000
++	`define PLL_DIVF 7'b0001111
++	`define PLL_DIVQ 3'b100
++	`define PLL_FILTER_RANGE 3'b100
++	`define HAS_RGB
+ `elsif BOARD_XMAS_SNOOPY
+ 	// @tnt xmas-snoopy led controller
+ 	`define USE_HF_OSC
