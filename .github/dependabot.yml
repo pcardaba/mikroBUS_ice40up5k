@@ -1,0 +1,28 @@
+# Dependabot version updates: a pull request when a pinned dependency has a newer release.
+# (Security updates are a repository setting and do not depend on this file.)
+# Every pull request that touches fpga/ or the workflow runs the fpga workflow (.github/workflows/fpga.yml).
+version: 2
+updates:
+  # Actions used by the workflows, pinned by commit there.
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    cooldown:
+      default-days: 7                     # leave a new release a week before proposing it
+    groups:
+      actions:
+        patterns: ["*"]
+
+  # FPGA tools (fpga/pyproject.toml): Yosys and nextpnr-ice40 are pinned and must be updated together,
+  # hence one pull request for the two.  The OSS CAD Suite release (OSS_CAD_DATE in toolchain.py) and
+  # the browser libraries are not seen by Dependabot: update them by hand.
+  - package-ecosystem: "pip"
+    directory: "/fpga"
+    schedule:
+      interval: "monthly"
+    cooldown:
+      default-days: 7
+    groups:
+      yowasp:
+        patterns: ["yowasp-*"]

@@ -1,12 +1,28 @@
 # FPGA tools (fpga/): install, unit tests and build of every template, on Linux and Windows.
 # "Run workflow" by hand with full = true to also test the OSS CAD Suite (programmer, simulator).
+#
+# The actions are pinned by commit (the tag is in the comment): .github/dependabot.yml proposes the updates.
 name: fpga
 
 on:
   push:
-    paths: ["fpga/**", "tools/design.py", "tools/gen_pcf.py", "hw/*.pcf", ".github/workflows/fpga.yml"]
+    paths:
+      - "fpga/**"
+      - "tools/design.py"
+      - "tools/gen_pcf.py"
+      - "tools/check_bootloader.py"
+      - "bootloader/*.patch"
+      - "hw/*.pcf"
+      - ".github/workflows/fpga.yml"
   pull_request:
-    paths: ["fpga/**", "tools/design.py", "tools/gen_pcf.py", "hw/*.pcf", ".github/workflows/fpga.yml"]
+    paths:
+      - "fpga/**"
+      - "tools/design.py"
+      - "tools/gen_pcf.py"
+      - "tools/check_bootloader.py"
+      - "bootloader/*.patch"
+      - "hw/*.pcf"
+      - ".github/workflows/fpga.yml"
   workflow_dispatch:
     inputs:
       full:
@@ -17,6 +33,11 @@ on:
 permissions:
   contents: read
 
+# A newer run on the same branch or pull request replaces the one still running.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   selftest:
     strategy:
@@ -25,17 +46,23 @@ jobs:
         os: [ubuntu-latest, windows-latest]
         python: ["3.10", "3.13"]          # oldest supported, Debian 13
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 30                   # a normal run takes 3 to 5 minutes (the default limit is 6 hours)
     defaults:
       run:
         shell: bash
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1          # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0      # v7.1.0
         with:
           python-version: ${{ matrix.python }}
       - name: Board pin data is up to date with tools/design.py
         if: runner.os == 'Linux'
         run: python tools/gen_pcf.py && git diff --exit-code hw fpga/src/mkbus_ice40up5k/board
+      - name: Bootloader board patch has the pins of tools/design.py
+        if: runner.os == 'Linux'
+        run: python tools/check_bootloader.py
       - name: Install (core tools)
         run: python fpga/install.py ${{ inputs.full && '--full' || '' }}
       - name: Unit tests
