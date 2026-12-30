@@ -7,6 +7,7 @@ Writes (all versioned, so visitors find them in the repository):
   docs/schematic.pdf          schematic, from mikroBUS_ice40up5k.kicad_sch (kicad-cli)
   docs/board_top.png          3D render, top side (kicad-cli pcb render), without the pin headers
   docs/board_bottom.png       3D render, bottom side                     (not assembled on the board)
+  docs/board_refs.png         enlarged top render with every reference designator on its part (needs Pillow)
   docs/placement_top.svg      placement drawing: part outlines + reference designators (top side; the pogo pads
                               TP1-TP6 are on the bottom)
   docs/pinout.md              connector and FPGA pin tables, from tools/design.py and tools/gen_pcf.py
@@ -86,8 +87,101 @@ def renders():
             run("kicad-cli", "pcb", "render", "--side", side, "--quality", "high", "--width", "900",
                 "--height", "1800", "--background", "opaque", "-o", out, copy)
             print("wrote docs/board_%s.png" % side)
+        big = os.path.join(tmp, "big.png")
+        run("kicad-cli", "pcb", "render", "--side", "top", "--quality", "basic", "--width", "1800",
+            "--height", "3600", "--background", "transparent", "-o", big, copy)
+        refs_png(big)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
+
+
+# ---------------------------------------------------------------------------------------------
+# Top render with the reference designators on the parts, to find a part on the real board
+
+REF_COLOURS = {"R": "#1f5fbf", "C": "#b34700", "D": "#a3158a", "U": "#b00020", "X": "#b00020", "Q": "#b00020",
+               "SW": "#333333", "J": "#333333"}
+REF_LEGEND = (("U", "U, Q, X: chips, transistor, oscillator"), ("R", "R: resistors"), ("C", "C: capacitors"),
+              ("D", "D: LEDs, ESD diodes"), ("J", "J, SW: connectors, buttons"))
+FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSansCondensed-Bold.ttf"
+
+
+def refs_png(render):
+    """docs/board_refs.png from a transparent top render of the board (orthographic, so one scale fits all)."""
+    import pcbnew
+    from PIL import Image, ImageDraw, ImageFont
+    mm = pcbnew.ToMM
+    board = pcbnew.LoadBoard(PCB)
+    xs, ys = [], []                                  # board outline without its line width
+    for d in board.GetDrawings():
+        if d.GetLayer() == pcbnew.Edge_Cuts:
+            for pt in (d.GetStart(), d.GetEnd()):
+                xs.append(mm(pt.x))
+                ys.append(mm(pt.y))
+    x0, y1, w, h = min(xs), max(ys), max(xs) - min(xs), max(ys) - min(ys)
+
+    im = Image.open(render).convert("RGBA")
+    box = im.getchannel("A").point(lambda a: 255 if a > 128 else 0).getbbox()
+    k = (box[2] - box[0]) / w                        # px per mm; only J5 overhangs, at the top edge
+    side, top, foot = 2.6, 1.0, 7.0                  # margins, mm: J1-J4 names, J5 overhang, legend
+    W, H = round((w + 2 * side) * k), round((h + top + foot) * k)
+    page = Image.new("RGBA", (W, H), "white")
+    page.paste(im, (round(side * k) - box[0], round((top + h) * k) - box[3]), im)
+    draw = ImageDraw.Draw(page)
+
+    def px(x, y):
+        return (x - x0 + side) * k, (y - (y1 - h) + top) * k
+
+    def label(cx, cy, text, size, colour, vertical=False):
+        """Reference in white on a coloured plate centred on (cx, cy) px; size = plate height in mm."""
+        font = ImageFont.truetype(FONT, round(size * k * 0.92))
+        l, t, r, b = font.getbbox(text)
+        tile = Image.new("RGBA", (round(r - l + 0.16 * k), round(size * k)), (0, 0, 0, 0))
+        d = ImageDraw.Draw(tile)
+        d.rounded_rectangle((0, 0, tile.width - 1, tile.height - 1), round(0.1 * k), fill=colour)
+        d.text((tile.width / 2 - (l + r) / 2, tile.height / 2 - (t + b) / 2), text, font=font, fill="white")
+        if vertical:
+            tile = tile.rotate(90, expand=True)
+        page.alpha_composite(tile, (round(cx - tile.width / 2), round(cy - tile.height / 2)))
+
+    dots = []
+    for fp in sorted(board.GetFootprints(), key=lambda f: _natural(f.GetReference())):
+        ref = fp.GetReference()
+        if fp.GetLayer() != pcbnew.F_Cu:             # pogo pads: bottom side
+            continue
+        colour = REF_COLOURS[re.match("[A-Z]+", ref).group(0)]
+        pads = [p.GetBoundingBox() for p in fp.Pads()]
+        bx0, bx1 = min(mm(b.GetLeft()) for b in pads), max(mm(b.GetRight()) for b in pads)
+        by0, by1 = min(mm(b.GetTop()) for b in pads), max(mm(b.GetBottom()) for b in pads)
+        cx, cy = px((bx0 + bx1) / 2, (by0 + by1) / 2)
+        if ref in ("J1", "J2", "J3", "J4"):          # in the margin, next to pin 1
+            _, y = px(0, by0 + 0.85)
+            label(side * k / 2 if cx < W / 2 else W - side * k / 2, y, ref, 1.3, colour)
+            continue
+        short, long_ = sorted((bx1 - bx0, by1 - by0))
+        size = {"U1": 2.0, "J5": 1.6, "U4": 1.6}.get(ref, 0.62 if short < 0.75 else min(1.1, short * 0.62))
+        if ref == "J5":
+            cy = px(0, y1 - h + 3.2)[1]
+        label(cx, cy, ref, size, colour, by1 - by0 > (bx1 - bx0) * 1.2 and short < 2)
+        if ref[0] in "UXQ":
+            p = fp.FindPadByNumber("1").GetPosition()
+            dots.append(px(mm(p.x), mm(p.y)))
+    for x, y in dots:
+        rad = 0.2 * k
+        draw.ellipse((x - rad, y - rad, x + rad, y + rad), fill="#ffe600", outline="black", width=max(1, round(0.05 * k)))
+
+    small = ImageFont.truetype(FONT, round(0.85 * k))
+    y = (top + h + 1.0) * k
+    draw.text((side * k, y), "%s rev %s, top side, USB connector up" % (NAME, REV), font=small, fill="black")
+    for i, (key, text) in enumerate(REF_LEGEND + ((None, "pin 1 of U, Q, X"),)):
+        x, yy = (side + (i % 2) * 14.6) * k, y + (1.5 + 1.3 * (i // 2)) * k
+        if key:
+            draw.rectangle((x, yy + 0.15 * k, x + 0.7 * k, yy + 0.85 * k), fill=REF_COLOURS[key])
+        else:
+            draw.ellipse((x + 0.1 * k, yy + 0.25 * k, x + 0.6 * k, yy + 0.75 * k), fill="#ffe600", outline="black", width=2)
+        draw.text((x + 1.0 * k, yy), text, font=ImageFont.truetype(FONT, round(0.72 * k)), fill="black")
+    page = page.convert("RGB").resize((1500, round(H * 1500 / W)), Image.LANCZOS)
+    page.quantize(256, dither=Image.Dither.NONE).save(os.path.join(DOCS, "board_refs.png"), optimize=True)
+    print("wrote docs/board_refs.png")
 
 
 # ---------------------------------------------------------------------------------------------

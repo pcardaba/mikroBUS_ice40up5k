@@ -23,7 +23,8 @@ no model.)
 | [README.md](README.md) | this guide |
 | [pinout.md](pinout.md) | every connector pin, its FPGA pin, Lattice I/O name and constraint-file port |
 | [schematic.pdf](schematic.pdf) | full schematic |
-| [placement_top.svg](placement_top.svg) | where each part is (reference designators), to follow the schematic on the board |
+| [board_refs.png](board_refs.png) | **where each part is**: board picture with the reference of every component and pin 1 of the chips ([below](#where-each-part-is)) |
+| [placement_top.svg](placement_top.svg) | the same as a plain line drawing |
 | [bom.md](bom.md) | bill of materials with JLCPCB / LCSC part numbers, and what each part is for |
 | [board_top.png](board_top.png), [board_bottom.png](board_bottom.png) | 3D renders |
 
@@ -265,7 +266,7 @@ command does both. Details, wiring and the jig: [bootloader/README.md](../bootlo
 * mikroBUS add-on board **size L**: 25.4 x 57.15 mm, mikroBUS standard specifications v2.00 (2015).
 * 4-layer FR4, 1.6 mm, ENIG finish. Layers: top signals, GND plane, 3.3 V plane (with a 1.2 V island),
   bottom signals.
-* All parts are on the top side ([placement_top.svg](placement_top.svg)); the pogo pads are on the bottom.
+* All parts are on the top side ([where each part is](#where-each-part-is)); the pogo pads are on the bottom.
 
 ## Design files
 
@@ -275,12 +276,20 @@ flash layout.
 
 | Command | Writes |
 |---|---|
-| `python3 tools/gen_docs.py` | this folder's generated files: schematic PDF, renders, placement drawing, pinout, BOM |
+| `python3 tools/gen_docs.py` | this folder's generated files: schematic PDF, renders, component picture, placement drawing, pinout, BOM |
 | `python3 tools/gen_pcf.py` | `hw/mikroBUS_ice40up5k.pcf` and the board data of the `fpga/` tools |
 | `python3 tools/gen_fab.py` | `production/`: Gerbers, BOM and placement (CPL) files for JLCPCB PCB + assembly |
 | `bootloader/build.sh` | the bootloader image (checks its pins against `tools/design.py` first) |
 
 The manufacturing files of each revision are also attached to the GitHub release of that revision.
+
+## Where each part is
+
+The board has no room for the component references on its silkscreen; this picture gives them (click it to
+enlarge). The value and the function of each part are in [bom.md](bom.md). The pogo pads TP1-TP6 are on the bottom,
+with their names printed on the board.
+
+<p align="center"><a href="board_refs.png"><img src="board_refs.png" alt="Board, top side, with the reference of every component" width="800"></a></p>
 
 ## Reference documents
 

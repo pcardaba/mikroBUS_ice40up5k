@@ -16,7 +16,7 @@ Lattice iCE40UP5K FPGA add-on board (size L) for the open mikroBUS™ standard
 * RESET and RELOAD buttons, power / reload / done / reset LEDs; 3.3 V I/O, 4-layer PCB
 
 User documentation: **[docs/](docs/README.md)** (user guide, [pinout](docs/pinout.md),
-[schematic](docs/schematic.pdf), [bill of materials](docs/bom.md)).
+[schematic](docs/schematic.pdf), [component locations](docs/board_refs.png), [bill of materials](docs/bom.md)).
 The KiCad 9 project is at the repository root; `tools/` holds the scripts that generate it, `bootloader/` the
 USB bootloader port.
 
