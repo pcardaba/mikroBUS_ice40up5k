@@ -13,7 +13,7 @@ requires-python = ">=3.10"
 # compiled to WebAssembly.  Update the two together and run `mkbus_ice40up5k selftest` (CI does it on
 # Linux and Windows).
 dependencies = [
-    "yowasp-yosys==0.71.0.0.post1285",
+    "yowasp-yosys==0.72.0.0.post1310",
     "yowasp-nextpnr-ice40==0.11.1.0.post826",
     "tomli>=1.1; python_version<'3.11'",
 ]
