@@ -372,7 +372,8 @@ def bom_md():
     L = [GENERATED, "", "# Bill of materials: %s rev %s" % (NAME, REV), "",
          "Part numbers are LCSC / JLCPCB numbers (JLCPCB assembly). Basic parts need no extra setup fee at "
          "JLCPCB; Extended parts do. Stock, Basic / Extended status and minimum order quantity (1) were "
-         "checked on 2026-12-10 / 2026-12-11: check again before ordering (on 2026-12-11 the FPGA, C2678152, showed 0 stock).", "",
+         "checked on 2026-12-17 (all parts in stock): check again before ordering, above all the FPGA (C2678152), "
+         "whose stock is small and was 0 a few days earlier.", "",
          "## Assembled parts (all on the top side)", "",
          "| Qty | References | Value | Footprint | LCSC # | Manufacturer part | JLCPCB |",
          "|---:|---|---|---|---|---|---|"]

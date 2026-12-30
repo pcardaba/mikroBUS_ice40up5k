@@ -4,7 +4,6 @@ A small FPGA board for learning digital design: one Lattice **iCE40UP5K** FPGA (
 **mikroBUS add-on board, size L** (25.4 x 57.15 mm). It plugs into a mikroBUS socket of a host board or can be
 used on its own, and is **programmed over USB** with open-source tools: no programmer, no adapter, no driver.
 
-<!-- Status: fill in once boards are built and tested, e.g. "rev 2.0: 10 boards built, all functions tested". -->
 
 <p align="center">
   <img src="board_top.png" alt="Board, top side (3D render)" width="300">
