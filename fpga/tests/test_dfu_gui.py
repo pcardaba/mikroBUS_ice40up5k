@@ -135,6 +135,15 @@ class OutsideSourcesTest(unittest.TestCase):
             self.assertEqual(project.ref_path(proj, proj / "rtl" / "x.v"), "rtl/x.v")
 
 
+class PogoTest(unittest.TestCase):
+    def test_flashrom_wakes_the_flash_then_names_the_chip(self):
+        from mkbus_ice40up5k import cli
+        probe, write = cli._flashrom_cmds("/usr/sbin/flashrom", Path("a.bin"), sudo=True)
+        self.assertEqual(probe, ["sudo", "/usr/sbin/flashrom", "-p", "ch347_spi"])
+        self.assertEqual(write, probe + ["-c", "W25Q32JV", "-w", "a.bin"])
+        self.assertEqual(cli._flashrom_cmds("flashrom", Path("a.bin"), sudo=False)[0][0], "flashrom")
+
+
 class OptionalTestbenchTest(unittest.TestCase):
     def test_missing_testbench_only_skips_the_simulation(self):
         from mkbus_ice40up5k import flow

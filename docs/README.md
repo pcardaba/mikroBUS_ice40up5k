@@ -239,12 +239,13 @@ to the USB logo.
 The bootloader is written once into each new board, and can be written again if the flash is ever erased,
 through the pogo pads TP1-TP6 on the bottom (2.54 mm grid). A jig holds six pogo pins, ties CRST to GND (the
 FPGA lets go of the flash) and connects an SPI programmer at 3.3 V: an FTDI FT232H / FT2232H board (iceprog) or
-the Waveshare USB to UART/I2C/SPI/JTAG adapter (WCH CH347, flashrom). Power the board from USB meanwhile.
+the Waveshare USB to UART/I2C/SPI/JTAG adapter (WCH CH347, flashrom). Power the board from USB, or 3.3 V on J1.7, meanwhile.
 
     bootloader/build.sh                                                   # builds the image
     fpga/mkbus_ice40up5k pogo build/no2bootloader-mikrobus-ice40up5k.bin  # writes it (iceprog; --programmer ch347)
 
-Details, wiring and the jig: [bootloader/README.md](../bootloader/README.md).
+With the CH347, flashrom needs the chip name (`-c "W25Q32JV"`), and a first plain probe to wake the flash; the `pogo`
+command does both. Details, wiring and the jig: [bootloader/README.md](../bootloader/README.md).
 
 ## Writing a design
 

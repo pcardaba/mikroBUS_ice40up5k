@@ -3,8 +3,10 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import platform
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -223,6 +225,16 @@ def cmd_pll(args) -> int:
     return 0
 
 
+def _flashrom_cmds(exe: str, image: Path, sudo: bool) -> list[list[str]]:
+    """flashrom commands that write a 4 MB image through a CH347: wake the flash, then write and verify.
+
+    The plain probe comes first because it also sends 0xAB (release from deep power-down), which a probe limited
+    to one chip does not.  -c is mandatory to write: W25Q32BV / FV / JV share the ID EF 4016 in flashrom's list.
+    """
+    base = (["sudo"] if sudo else []) + [exe, "-p", "ch347_spi"]
+    return [base, base + ["-c", "W25Q32JV", "-w", str(image)]]
+
+
 def cmd_pogo(args) -> int:
     """Write a whole flash image (the bootloader) through the pogo pads TP1-TP6, with a jig."""
     image = Path(args.image).expanduser()
@@ -240,22 +252,28 @@ def cmd_pogo(args) -> int:
         exe = tc.find("iceprog")
         if not exe:
             raise ToolError("iceprog not found: `mkbus_ice40up5k setup --full` (OSS CAD Suite), or `sudo apt install fpga-icestorm`")
-        cmd = [exe, str(image)]
+        cmds = [[exe, str(image)]]
         print("  Programmer: FTDI FT232H / FT2232H (iceprog): ADBUS0 SCK, ADBUS1 MOSI, ADBUS2 MISO, ADBUS4 SS, GND.")
     else:
-        exe = shutil.which("flashrom")
+        # Debian installs it in /usr/sbin, which is not in the PATH of an ordinary user
+        exe = shutil.which("flashrom") or shutil.which("flashrom", path="/usr/sbin:/usr/local/sbin")
         if not exe:
             raise ToolError("flashrom not found: `sudo apt install flashrom` (Linux)")
         padded = Path(tempfile.gettempdir()) / ("mkbus_pogo_%s.bin" % image.stem)
         padded.write_bytes(data + b"\xff" * (4 * 1024 * 1024 - len(data)))
-        cmd = [exe, "-p", "ch347_spi", "-w", str(padded)]
+        sudo = hasattr(os, "geteuid") and os.geteuid() != 0 and shutil.which("sudo") is not None
+        cmds = _flashrom_cmds(exe, padded, sudo)
         print("  Programmer: WCH CH347 in mode 1 (e.g. Waveshare USB to UART/I2C/SPI/JTAG, flashrom ch347_spi): SCK, MOSI, "
-              "MISO, CS0 -> SS, GND, 3.3 V levels.  The image is padded to 4 MB with FF.")
-    print("  $ " + " ".join(cmd))
+              "MISO, CS0 -> SS, GND, 3.3 V levels.  The image is padded to 4 MB with FF.\n"
+              "  The first command only wakes the flash: it may list several W25Q32 chips or an unknown one, that is normal.\n"
+              "  The second one must end with VERIFIED.")
+    for cmd in cmds:
+        print("  $ " + shlex.join(cmd))
     if not args.yes and input("Go on? [y/N] ").strip().lower() not in ("y", "yes"):
         print("nothing written")
         return 1
-    rc = subprocess.run(cmd, env=tc.env()).returncode
+    for cmd in cmds:                    # only the last one (the write) has to succeed
+        rc = subprocess.run(cmd, env=tc.env()).returncode
     if rc:
         raise ToolError("the programmer failed (exit %d): check the jig (CRST to GND), the wiring and the power" % rc)
     print("done: lift the jig; the FPGA boots (press RELOAD if it does not).")
